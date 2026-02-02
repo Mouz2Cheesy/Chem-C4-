@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Chemistry Cards">
+    <meta name="theme-color" content="#667eea">
+    <title>Chemistry Flashcards - Topic 4</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: pan-y;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .stats {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 15px 30px;
+            color: white;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .flashcard-container {
+            perspective: 1000px;
+            margin-bottom: 30px;
+        }
+
+        .flashcard {
+            width: 600px;
+            max-width: 90vw;
+            height: 350px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            cursor: pointer;
+        }
+
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-front {
+            background: white;
+        }
+
+        .card-back {
+            background: #4158D0;
+            background: linear-gradient(43deg, #4158D0 0%, #C850C0 46%, #FFCC70 100%);
+            color: white;
+            transform: rotateY(180deg);
+        }
+
+        .card-label {
+            font-size: 0.8em;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.7;
+            margin-bottom: 20px;
+        }
+
+        .card-content {
+            font-size: 1.3em;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .card-back .card-content {
+            font-size: 1.2em;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            -webkit-tap-highlight-color: transparent;
+            min-height: 44px;
+            min-width: 44px;
+        }
+
+        .btn-primary {
+            background: white;
+            color: #667eea;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .progress-bar {
+            width: 600px;
+            max-width: 90vw;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: white;
+            border-radius: 10px;
+            transition: width 0.3s;
+        }
+
+        .mode-selector {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .mode-btn {
+            padding: 8px 20px;
+            background: transparent;
+            color: white;
+            border: 2px solid transparent;
+            border-radius: 10px;
+            font-size: 0.9em;
+        }
+
+        .mode-btn.active {
+            background: white;
+            color: #667eea;
+        }
+
+        .answer-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-correct {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-correct:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        .btn-wrong {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-wrong:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+
+        .card-status {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 1.5em;
+        }
+
+        .mistake-banner {
+            background: rgba(239, 68, 68, 0.2);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(239, 68, 68, 0.5);
+            border-radius: 15px;
+            padding: 15px 30px;
+            color: white;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .flip-hint {
+            color: white;
+            font-size: 0.9em;
+            opacity: 0.8;
+            margin-top: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 0.4; }
+        }
+
+        @media (max-width: 650px) {
+            .header h1 {
+                font-size: 1.5em;
+            }
+            
+            .flashcard {
+                height: 400px;
+            }
+            
+            .card-content {
+                font-size: 1.1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🧪 Chemistry Flashcards</h1>
+        <p>Topic 4 - Predicting and Identifying Reactions and Products</p>
+    </div>
+
+    <div class="mode-selector">
+        <button class="mode-btn active" onclick="setMode('sequential')">Sequential</button>
+        <button class="mode-btn" onclick="setMode('random')">Random</button>
+        <button class="mode-btn" onclick="setMode('mistakes')">Mistakes Only</button>
+    </div>
+
+    <div class="mistake-banner" id="mistake-banner" style="display: none;">
+        📚 Reviewing Mistakes Mode
+    </div>
+
+    <div class="stats">
+        <div class="stat-item">
+            <div class="stat-value" id="current-card">1</div>
+            <div class="stat-label">Current Card</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value" id="total-cards">0</div>
+            <div class="stat-label">Total Cards</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value" id="studied-cards">0</div>
+            <div class="stat-label">Studied</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value" style="color: #10b981;" id="correct-cards">0</div>
+            <div class="stat-label">Correct</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value" style="color: #ef4444;" id="wrong-cards">0</div>
+            <div class="stat-label">Wrong</div>
+        </div>
+    </div>
+
+    <div class="progress-bar">
+        <div class="progress-fill" id="progress"></div>
+    </div>
+
+    <div class="flashcard-container">
+        <div class="flashcard" id="flashcard" onclick="flipCard()">
+            <div class="card-face card-front">
+                <div class="card-status" id="card-status-front"></div>
+                <div class="card-label">Question</div>
+                <div class="card-content" id="question"></div>
+            </div>
+            <div class="card-face card-back">
+                <div class="card-status" id="card-status-back"></div>
+                <div class="card-label">Answer</div>
+                <div class="card-content" id="answer"></div>
+                <div class="answer-buttons" id="answer-buttons">
+                    <button class="btn-correct" onclick="markCard(event, 'correct')">✓ Got It Right</button>
+                    <button class="btn-wrong" onclick="markCard(event, 'wrong')">✗ Got It Wrong</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="flip-hint">Tap card to flip • Swipe left/right to navigate</div>
+
+    <div class="controls">
+        <button class="btn-secondary" onclick="previousCard()">← Previous</button>
+        <button class="btn-primary" onclick="flipCard()">Flip Card</button>
+        <button class="btn-secondary" onclick="nextCard()">Next →</button>
+    </div>
+
+    <div class="controls">
+        <button class="btn-secondary" onclick="shuffleCards()">🔀 Shuffle</button>
+        <button class="btn-secondary" onclick="resetProgress()">↻ Reset Progress</button>
+    </div>
+
+    <script>
+        const flashcards = [
+            {
+                question: "Why do elements in the same group have similar chemical properties?",
+                answer: "They have a similar electron configuration (same number of outer shell electrons)."
+            },
+            {
+                question: "What group of the periodic table are the alkali metals? Why are they called the alkali metals?",
+                answer: "Group 1. They react with water to form alkaline solutions with a very high pH."
+            },
+            {
+                question: "What are the general properties of the alkali metals?",
+                answer: "Low melting points, very reactive, soft, low density."
+            },
+            {
+                question: "What gas is produced when an alkali metal reacts with water?",
+                answer: "Hydrogen"
+            },
+            {
+                question: "What are the products of the reaction between lithium and water?",
+                answer: "Lithium Hydroxide and Hydrogen"
+            },
+            {
+                question: "What is the chemical equation for the reaction between sodium and water?",
+                answer: "2Na + 2H₂O → 2NaOH + H₂"
+            },
+            {
+                question: "What is formed when an alkali metal reacts with oxygen?",
+                answer: "Metal oxide"
+            },
+            {
+                question: "What is the chemical equation for the reaction between lithium and oxygen?",
+                answer: "4Li + O₂ → 2Li₂O"
+            },
+            {
+                question: "What is formed when alkali metals react with chlorine?",
+                answer: "Metal chloride (white precipitates)."
+            },
+            {
+                question: "Why are alkali metals often stored in oil?",
+                answer: "To prevent them reacting with oxygen and water vapour in the air."
+            },
+            {
+                question: "Why are the alkali metals very reactive?",
+                answer: "They have one electron in their outer shell which they need to lose to obtain a stable electron configuration."
+            },
+            {
+                question: "Explain the trend of reactivity down group 1",
+                answer: "Reactivity increases down the group as the atomic radius and electron shielding increase so there is weaker attraction between the nucleus and the outer shell electron. This means the outer electron is lost more easily further down the group."
+            },
+            {
+                question: "What is the name used to describe the elements in group 0 of the periodic table?",
+                answer: "Noble gases"
+            },
+            {
+                question: "What are the properties of the noble gases?",
+                answer: "Low boiling points, low density, inert."
+            },
+            {
+                question: "What does chemically inert mean?",
+                answer: "Very unreactive"
+            },
+            {
+                question: "Why are the noble gases chemically inert?",
+                answer: "They have full outer electron shells so are very stable."
+            },
+            {
+                question: "Describe the trend in boiling points down group 0",
+                answer: "Boiling point increases"
+            },
+            {
+                question: "What are the elements in group 7 of the periodic table called?",
+                answer: "Halogens"
+            },
+            {
+                question: "What is the colour and state of chlorine at room temperature?",
+                answer: "Pale green gas"
+            },
+            {
+                question: "What is the colour and state of bromine at room temperature?",
+                answer: "Red-brown liquid"
+            },
+            {
+                question: "What is the colour and state of iodine at room temperature?",
+                answer: "Black solid"
+            },
+            {
+                question: "Why are the halogens at different states at room temperature?",
+                answer: "Because they have different melting and boiling points. As you go down group 7, melting and boiling point increases."
+            },
+            {
+                question: "What are the properties of halogens?",
+                answer: "Increasing melting and boiling points, diatomic, reactive."
+            },
+            {
+                question: "Halogens are diatomic. What does this mean?",
+                answer: "They form molecules containing two atoms. E.g. Cl₂, Br₂..."
+            },
+            {
+                question: "What charge does a halide ion carry? Why?",
+                answer: "-1 (e.g. Cl⁻, Br⁻...). They gain one electron to obtain a full outer shell and a stable electron configuration."
+            },
+            {
+                question: "What is the chemical equation for the reaction between bromine and sodium?",
+                answer: "Br₂ + 2Na → 2NaBr"
+            },
+            {
+                question: "Describe the trend in reactivity of the halogens. How does this affect the rate of reaction?",
+                answer: "Reactivity decreases down the group. Rate of reaction also decreases down the group."
+            },
+            {
+                question: "What is formed when hydrogen reacts with a halogen?",
+                answer: "Hydrogen halide (e.g. HCl, HBr...)"
+            },
+            {
+                question: "Chlorine reacts with hydrogen in the presence of sunlight but bromine requires a flame. Why?",
+                answer: "Reactivity decreases down the group so bromine requires more energy for the reaction to occur."
+            },
+            {
+                question: "When does a halogen displacement reaction occur?",
+                answer: "When a more reactive halogen displaces a less reactive halogen from an aqueous solution of its halide ions."
+            },
+            {
+                question: "Why will halogen A only displace halogen B if A is above B in group 7?",
+                answer: "Reactivity decreases down the group. The less reactive halogen is displaced by the more reactive halogen. For displacement to occur, halogen A would have to be more reactive than B to displace it from the ionic compound so A has to be above B."
+            },
+            {
+                question: "Which halogens can chlorine displace?",
+                answer: "Any halogens below chlorine in group 7. E.g. iodine and bromine."
+            },
+            {
+                question: "Which halogens cannot be displaced by bromine?",
+                answer: "Chlorine and fluorine because they are above bromine in group 7 so are more reactive."
+            },
+            {
+                question: "Why can't iodine displace chlorine or bromine from an aqueous ionic solution?",
+                answer: "Because iodine is below bromine and chlorine in group 7 and reactivity decreases down the group. Displacement will only occur if iodine is more reactive than the halogen in the ionic compound. Iodine could displace astatine."
+            },
+            {
+                question: "Write the word equation for the reaction between chlorine and potassium bromide",
+                answer: "Chlorine + potassium bromide → potassium chloride + bromine"
+            },
+            {
+                question: "Write the word equation for the reaction between bromine and calcium chloride",
+                answer: "No reaction occurs because bromine can't displace chlorine."
+            },
+            {
+                question: "Write the chemical equation for the reaction between bromine and potassium iodide",
+                answer: "Br₂ + 2KI → I₂ + 2KBr"
+            },
+            {
+                question: "Why does reactivity decrease down group 7?",
+                answer: "Halogens need to gain one electron to obtain a stable electron configuration. As you go down group 7 atomic radius and electron shielding increase. Attraction between the nucleus and outer shell electrons decreases so it is harder for the atom to gain an electron meaning reactivity decreases."
+            },
+            {
+                question: "What colour are solutions of chlorine, bromine and iodine?",
+                answer: "Chlorine water - colourless, Bromine water - orange, Iodine solution - brown"
+            },
+            {
+                question: "What would you observe when chlorine is added to potassium bromide?",
+                answer: "Cl₂ + 2KBr → Br₂ + 2KCl. Colour change from colourless (due to Cl₂) to orange (due to Br₂)."
+            },
+            {
+                question: "What are the general properties of transition metals? (Chemistry only)",
+                answer: "Hard, high density, high melting and boiling points, less reactive than alkali metals, form coloured compounds, useful as catalysts, form ions with different charges."
+            },
+            {
+                question: "Give an example of a transition metal (Chemistry only)",
+                answer: "Chromium, Manganese, Iron, Copper, Nickel, Cobalt (any of these)"
+            },
+            {
+                question: "What is the link between a metal's reactivity and the tendency to form a positive ion?",
+                answer: "A metal with a greater tendency to form a positive ion is more reactive."
+            },
+            {
+                question: "What is a displacement reaction?",
+                answer: "A reaction where a more reactive element replaces a less reactive element in a compound."
+            },
+            {
+                question: "How can you deduce the order of reactivity of a series of metals?",
+                answer: "React each metal with other metal salts. If a reaction is observed, displacement has occurred. This shows the solid metal is more reactive than the metal in the salt."
+            },
+            {
+                question: "Iron reacts with copper sulfate to form iron sulfate and copper. Which metal is more reactive?",
+                answer: "Iron is more reactive than copper as it has displaced copper from the solution."
+            },
+            {
+                question: "Describe the test for oxygen gas",
+                answer: "Insert a glowing splint into a test tube of gas. If oxygen is present, the splint will relight."
+            },
+            {
+                question: "Describe the test for hydrogen gas",
+                answer: "Insert a burning splint into a test tube of gas. If hydrogen is present, a squeaky pop will be heard."
+            },
+            {
+                question: "Describe the test for carbon dioxide gas",
+                answer: "Bubble the gas through limewater. The limewater will turn cloudy if carbon dioxide is present."
+            },
+            {
+                question: "Describe the test for chlorine gas",
+                answer: "Insert damp blue litmus paper into a test tube of gas. If chlorine is present, the litmus paper will turn red before being bleached white."
+            },
+            {
+                question: "What colour precipitate forms when sodium hydroxide reacts with calcium ions? (Chemistry only)",
+                answer: "White"
+            },
+            {
+                question: "What colour precipitate forms when sodium hydroxide reacts with copper(II) ions? (Chemistry only)",
+                answer: "Blue"
+            },
+            {
+                question: "What colour precipitate forms when sodium hydroxide reacts with iron(II) ions? (Chemistry only)",
+                answer: "Green"
+            },
+            {
+                question: "What colour precipitate forms when sodium hydroxide reacts with iron(III) ions? (Chemistry only)",
+                answer: "Brown"
+            },
+            {
+                question: "What colour precipitate forms when sodium hydroxide reacts with zinc ions? (Chemistry only)",
+                answer: "White precipitate at first. Re-dissolves with excess NaOH to form a colourless solution."
+            },
+            {
+                question: "Describe the test for sulfate ions (Chemistry only)",
+                answer: "Add HCl to remove any CO₃²⁻ ions which would obscure the results. Add a couple of drops of barium chloride. If sulfate ions are present, a white precipitate of barium sulfate will form."
+            },
+            {
+                question: "Describe the test for carbonate ions (Chemistry only)",
+                answer: "Add a few drops of HCl to the sample in a test tube. Connect this test tube to a test tube of limewater. If carbonate ions are present, carbon dioxide will be produced. Limewater will turn cloudy when CO₂ is bubbled through."
+            },
+            {
+                question: "Describe the test for halide ions (Chemistry only)",
+                answer: "Add a couple of drops of nitric acid to react with any carbonate ions which would obscure the results. Add a couple of drops of silver nitrate. Observe the colour of the precipitate."
+            },
+            {
+                question: "What colour precipitate is formed when silver nitrate is added to a chloride solution? (Chemistry only)",
+                answer: "White precipitate of silver chloride."
+            },
+            {
+                question: "What colour precipitate is formed when silver nitrate is added to a bromide solution? (Chemistry only)",
+                answer: "Cream precipitate of silver bromide."
+            },
+            {
+                question: "What colour precipitate is formed when silver nitrate is added to an iodide solution? (Chemistry only)",
+                answer: "Yellow precipitate of silver iodide."
+            },
+            {
+                question: "Describe how you would carry out a flame test to test for ions (Chemistry only)",
+                answer: "Clean a nichrome wire using hydrochloric acid. Turn the Bunsen burner onto the blue flame. Dip the wire in the solid substance that you want to test. Place the wire in the flame. Record the colour of the flame."
+            },
+            {
+                question: "What is the result of the flame test on lithium ions? (Chemistry only)",
+                answer: "Crimson flame"
+            },
+            {
+                question: "What is the result of the flame test on sodium ions? (Chemistry only)",
+                answer: "Yellow flame"
+            },
+            {
+                question: "What is the result of the flame test on potassium ions? (Chemistry only)",
+                answer: "Lilac flame"
+            },
+            {
+                question: "What is the result of the flame test on calcium ions? (Chemistry only)",
+                answer: "Orange-red flame"
+            },
+            {
+                question: "What is the result of the flame test on copper ions? (Chemistry only)",
+                answer: "Blue-green flame"
+            },
+            {
+                question: "What are the advantages of using instrumental methods of analysis? (Chemistry only)",
+                answer: "More sensitive, more accurate, faster."
+            }
+        ];
+
+        let currentIndex = 0;
+        let studiedCards = new Set();
+        let correctCards = new Set();
+        let wrongCards = new Set();
+        let mode = 'sequential';
+        let shuffledIndices = [];
+
+        function initialize() {
+            shuffledIndices = Array.from({length: flashcards.length}, (_, i) => i);
+            document.getElementById('total-cards').textContent = flashcards.length;
+            loadCard();
+            updateStats();
+        }
+
+        function loadCard() {
+            const index = getCurrentCardIndex();
+            const card = flashcards[index];
+            document.getElementById('question').textContent = card.question;
+            document.getElementById('answer').textContent = card.answer;
+            document.getElementById('flashcard').classList.remove('flipped');
+            updateCardStatus(index);
+            updateStats();
+        }
+
+        function getCurrentCardIndex() {
+            if (mode === 'mistakes') {
+                const mistakeIndices = Array.from(wrongCards);
+                return mistakeIndices[currentIndex] !== undefined ? mistakeIndices[currentIndex] : 0;
+            }
+            return mode === 'random' ? shuffledIndices[currentIndex] : currentIndex;
+        }
+
+        function updateCardStatus(index) {
+            let statusIcon = '';
+            if (correctCards.has(index)) {
+                statusIcon = '✓';
+            } else if (wrongCards.has(index)) {
+                statusIcon = '✗';
+            }
+            document.getElementById('card-status-front').textContent = statusIcon;
+            document.getElementById('card-status-back').textContent = statusIcon;
+        }
+
+        function flipCard() {
+            const flashcard = document.getElementById('flashcard');
+            flashcard.classList.toggle('flipped');
+            
+            if (flashcard.classList.contains('flipped')) {
+                const index = getCurrentCardIndex();
+                studiedCards.add(index);
+                updateStats();
+            }
+        }
+
+        function markCard(event, result) {
+            event.stopPropagation();
+            const index = getCurrentCardIndex();
+            
+            if (result === 'correct') {
+                correctCards.add(index);
+                wrongCards.delete(index);
+            } else {
+                wrongCards.add(index);
+                correctCards.delete(index);
+            }
+            
+            updateCardStatus(index);
+            updateStats();
+            
+            // Auto advance to next card after marking
+            setTimeout(() => {
+                nextCard();
+            }, 300);
+        }
+
+        function nextCard() {
+            // Mark as wrong if card wasn't marked as correct (whether flipped or not)
+            const index = getCurrentCardIndex();
+            if (!correctCards.has(index)) {
+                wrongCards.add(index);
+                updateCardStatus(index);
+                updateStats();
+            }
+            
+            const maxIndex = mode === 'mistakes' ? wrongCards.size - 1 : flashcards.length - 1;
+            
+            if (mode === 'mistakes' && wrongCards.size === 0) {
+                alert('🎉 No mistakes to review! Great job!');
+                return;
+            }
+            
+            if (currentIndex < maxIndex) {
+                currentIndex++;
+                loadCard();
+            } else {
+                // At the end of the deck - show results but don't reset
+                const correctCount = correctCards.size;
+                const wrongCount = wrongCards.size;
+                
+                if (mode === 'mistakes') {
+                    alert(`🎉 Mistakes Review Complete!\n\n✓ Correct: ${correctCount}\n✗ Still wrong: ${wrongCount}\n\nUse "Mistakes Only" mode to review again, or "Reset Progress" to start fresh.`);
+                } else {
+                    alert(`🎉 Deck Complete!\n\n✓ Correct: ${correctCount}\n✗ Wrong: ${wrongCount}\n\nSwitch to "Mistakes Only" mode to review wrong cards, or click "Reset Progress" to start over.`);
+                }
+            }
+        }
+
+        function previousCard() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                loadCard();
+            }
+        }
+
+        function updateStats() {
+            const totalDisplay = mode === 'mistakes' ? wrongCards.size : flashcards.length;
+            document.getElementById('total-cards').textContent = totalDisplay;
+            document.getElementById('current-card').textContent = currentIndex + 1;
+            document.getElementById('studied-cards').textContent = studiedCards.size;
+            document.getElementById('correct-cards').textContent = correctCards.size;
+            document.getElementById('wrong-cards').textContent = wrongCards.size;
+            
+            const maxIndex = mode === 'mistakes' ? wrongCards.size : flashcards.length;
+            const progress = maxIndex > 0 ? ((currentIndex + 1) / maxIndex) * 100 : 0;
+            document.getElementById('progress').style.width = progress + '%';
+        }
+
+        function shuffleCards() {
+            for (let i = shuffledIndices.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffledIndices[i], shuffledIndices[j]] = [shuffledIndices[j], shuffledIndices[i]];
+            }
+            currentIndex = 0;
+            loadCard();
+        }
+
+        function resetProgress() {
+            studiedCards.clear();
+            correctCards.clear();
+            wrongCards.clear();
+            currentIndex = 0;
+            loadCard();
+        }
+
+        function setMode(newMode) {
+            if (newMode === 'mistakes' && wrongCards.size === 0) {
+                alert('No mistakes yet! Mark some cards as wrong first.');
+                return;
+            }
+            
+            mode = newMode;
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Show/hide mistake banner
+            const banner = document.getElementById('mistake-banner');
+            banner.style.display = mode === 'mistakes' ? 'block' : 'none';
+            
+            currentIndex = 0;
+            
+            if (mode === 'random') {
+                shuffleCards();
+            } else {
+                loadCard();
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextCard();
+            if (e.key === 'ArrowLeft') previousCard();
+            if (e.key === ' ') {
+                e.preventDefault();
+                flipCard();
+            }
+        });
+
+        // Touch/swipe support for mobile
+        let touchStartX = 0;
+        let touchEndX = 0;
+        
+        const flashcardElement = document.getElementById('flashcard');
+        
+        flashcardElement.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+        
+        flashcardElement.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        }, { passive: true });
+        
+        function handleSwipe() {
+            const swipeThreshold = 50;
+            const diff = touchStartX - touchEndX;
+            
+            if (Math.abs(diff) > swipeThreshold) {
+                if (diff > 0) {
+                    // Swiped left - next card
+                    nextCard();
+                } else {
+                    // Swiped right - previous card
+                    previousCard();
+                }
+            }
+        }
+
+        initialize();
+    </script>
+</body>
+</html>
